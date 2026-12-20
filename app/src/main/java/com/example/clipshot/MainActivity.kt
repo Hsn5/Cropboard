@@ -61,7 +61,7 @@ class MainActivity : Activity() {
         }
 
         val titleText = TextView(this).apply {
-            text = "Cropboard v9.1"
+            text = "Cropboard v9.2"
             textSize = 28f
             setTextColor(Color.parseColor("#FFFFFF"))
             gravity = Gravity.CENTER
@@ -180,6 +180,23 @@ class MainActivity : Activity() {
         root.addView(statusText)
         root.addView(spacer1)
         root.addView(buttonsRow)
+
+        val bankSnoozeBtn = Button(this).apply {
+            text = "🏦 Bank Auto-Snooze / Open Safely"
+            isAllCaps = false
+            textSize = 14f
+            setTextColor(Color.parseColor("#FFFFFF"))
+            background = roundedBg("#6E4C00", "#B8860B", dp(10).toFloat())
+            setPadding(dp(10), dp(12), dp(10), dp(12))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(10) }
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, BankSnoozeActivity::class.java))
+            }
+        }
+        root.addView(bankSnoozeBtn)
         root.addView(vaultHeaderRow)
         root.addView(vaultHintText)
         root.addView(vaultContainer)

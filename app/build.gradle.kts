@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.clipshot"
         minSdk = 30
         targetSdk = 34
-        versionCode = 9
-        versionName = "9.1"
+        versionCode = 10
+        versionName = "9.2"
     }
 
     buildTypes {

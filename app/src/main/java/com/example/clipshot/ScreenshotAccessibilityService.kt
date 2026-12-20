@@ -101,6 +101,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        BankSnoozeManager.onServiceConnected(applicationContext)
         ioExecutor.execute {
             ScreenshotVaultManager.purgeExpired(applicationContext)
         }
@@ -175,10 +176,20 @@ class ScreenshotAccessibilityService : AccessibilityService() {
      * comes to the foreground while the overlay is visible.
      */
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (!isOverlayShowing || event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName || pkg == "com.android.systemui") return
 
+        // Bank Auto-Snooze fallback: a chosen bank app just came forward,
+        // so turn this service off. Open Safely (disable first, then
+        // launch) is the reliable path; this covers opening the bank
+        // normally, though the bank may still need a reopen.
+        if (pkg in BankSnoozeManager.snoozePackages(this)) {
+            BankSnoozeManager.snooze(this, pkg)
+            return
+        }
+
+        if (!isOverlayShowing) return
         mainHandler.post {
             activeOverlay?.cancel()
         }
